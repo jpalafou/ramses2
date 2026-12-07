@@ -31,7 +31,7 @@ end subroutine r_input_hydro_condinit
 subroutine input_hydro_condinit(r,g,m,ilevel)
   use amr_parameters, only: ndim, twotondim, nvector
   use hydro_parameters, only: nvar, nener
-#if DOFS_PER_CELL>1 && !defined(MHD)
+#if DOFS>1 && !defined(MHD)
   use hydro_parameters, only: dofs_per_cell,nminicell,nvar_per_minicell
 #endif
   use amr_commons, only: run_t,global_t,mesh_t
@@ -46,7 +46,7 @@ subroutine input_hydro_condinit(r,g,m,ilevel)
   ! Finally convert primitive to conservative variables.
   !------------------------------------------------------------
   integer::igrid,ngrid,ind,idim,nstride,i,ivar,irad
-#if DOFS_PER_CELL>1 && !defined(MHD)
+#if DOFS>1 && !defined(MHD)
   integer::iminicell,ioffset,ilo,ihi,iquad,nquad
 #endif
   real(kind=8),dimension(1:nvector,1:ndim)::xx
@@ -56,7 +56,7 @@ subroutine input_hydro_condinit(r,g,m,ilevel)
   real(kind=8),dimension(1:nvector,1:nvar)::qq
 #endif
   real(kind=8)::dx
-#if DOFS_PER_CELL>1 && !defined(MHD)
+#if DOFS>1 && !defined(MHD)
   real(kind=8),dimension(1:nvector,1:nvar_per_minicell,1:nminicell)::qmini
   real(kind=8)::dxmini,rr,vx,vy,vz,pp,ekin,erad
   real(kind=8),parameter::xgl(0:1)=(/-1.0d0,1.0d0/)/sqrt(12.0d0)
@@ -67,7 +67,7 @@ subroutine input_hydro_condinit(r,g,m,ilevel)
 #ifdef HYDRO
   ! Mesh size at level ilevel in code units
   dx=r%boxlen/2**ilevel
-#if DOFS_PER_CELL>1 && !defined(MHD)
+#if DOFS>1 && !defined(MHD)
   dxmini=dx/dble(dofs_per_cell)
   ! Two Gauss-Legendre nodes per direction for p3; midpoint for MUSCL
   nquad=1
@@ -174,7 +174,7 @@ subroutine input_hydro_condinit(r,g,m,ilevel)
 #endif
 #endif
 
-#if DOFS_PER_CELL==1 || defined(MHD)
+#if DOFS==1 || defined(MHD)
   ! Compute initial magnetic field
   call input_hydro_vecpot(r,g,m,ilevel)
 

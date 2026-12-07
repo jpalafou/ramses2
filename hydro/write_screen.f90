@@ -94,7 +94,7 @@ subroutine write_screen(r,m)
                        nleaf=nleaf+1
                        ll(nleaf)=m%grid(igrid)%lev
                        xx(nleaf)=(2*m%grid(igrid)%ckey(1)+ind-0.5)*dx-m%skip(1)
-#if DOFS_PER_CELL>1
+#if DOFS>1
                        xx(nleaf)=xx(nleaf)+((iminicell-0.5d0)/dofs_per_cell-0.5d0)*dx
 #endif
                        dd(nleaf)=uavg(1)

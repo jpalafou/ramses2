@@ -523,15 +523,15 @@ def rd_amr(nout,**kwargs):
     return amr
 
 def rd_dofs_per_cell(filename):
-    """Read DOFS_PER_CELL from compilation.txt, defaulting to one."""
+    """Read DOFS from compilation.txt, defaulting to one."""
     if not os.path.exists(filename):
         return 1
     with open(filename) as f:
         for line in f:
-            if line.split("=",1)[0].strip()=="DOFS_PER_CELL":
+            if line.split("=",1)[0].strip() in ("DOFS","DOFS_PER_CELL"):
                 dofs_per_cell = int(line.split("=",1)[1])
                 if dofs_per_cell<1 or dofs_per_cell&(dofs_per_cell-1):
-                    raise ValueError("DOFS_PER_CELL must be a power of two")
+                    raise ValueError("DOFS must be a power of two")
                 return dofs_per_cell
     return 1
 
@@ -549,7 +549,7 @@ def _unpack_hydro_dofs(data,ndim,dofs_per_cell):
         return data
     nmini = dofs_per_cell**ndim
     if data.shape[1]%nmini:
-        raise ValueError("hydro nvar is not divisible by DOFS_PER_CELL**ndim")
+        raise ValueError("hydro nvar is not divisible by DOFS**ndim")
     nvar = data.shape[1]//nmini
     nparent = 2**ndim
     coord, parent = _cell_layout(ndim,dofs_per_cell)
@@ -601,7 +601,7 @@ def rd_hydro(nout,**kwargs):
         path+"/output_"+car1+"/compilation.txt")
     nmini = dofs_per_cell**ndim
     if nvar_file%nmini:
-        raise ValueError("hydro nvar is not divisible by DOFS_PER_CELL**ndim")
+        raise ValueError("hydro nvar is not divisible by DOFS**ndim")
     nvar = nvar_file//nmini
 
     txt = "Found nvar="+str(nvar)

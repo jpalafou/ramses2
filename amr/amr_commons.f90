@@ -189,7 +189,7 @@ module amr_commons
      real(kind=8)::dual_energy=-1
      real(kind=8)::T2_fix=0d0
      character(LEN=10)::scheme='muscl'
-#if DOFS_PER_CELL>1
+#if DOFS>1
      character(LEN=10)::time_integrator='hancock'
 #endif
      integer::riemann=0
@@ -861,7 +861,7 @@ module amr_commons
 #ifdef HYDRO
      real(dp),allocatable,dimension(:,:,:)::uold
      real(dp),allocatable,dimension(:,:,:)::unew
-#if DOFS_PER_CELL>1
+#if DOFS>1
      real(dp),allocatable,dimension(:,:,:)::u0
      real(dp),allocatable,dimension(:,:,:)::uacc
 #endif

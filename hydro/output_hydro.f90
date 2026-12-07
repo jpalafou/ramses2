@@ -138,7 +138,7 @@ subroutine output_hydro(s,filename)
 #endif
 #if NVAR>5+NENER
               ! Compute passive scalars
-#if DOFS_PER_CELL>1
+#if DOFS>1
               do n=1,nvar_state-5-nener
 #else
               do n=1,nvar-5-nener

@@ -5,7 +5,7 @@ module godunov_fine_module
 #ifdef _METAL
   use metal_runner, only: metal_godunov, metal_set_unew, metal_set_uold
 #endif
-#if DOFS_PER_CELL>1
+#if DOFS>1
   integer,parameter::HYDRO_STAGE_SAVE=0
   integer,parameter::HYDRO_STAGE_SSP1=1,HYDRO_STAGE_SSP2=2,HYDRO_STAGE_SSPFINAL=3
   integer,parameter::HYDRO_STAGE_RK1=4,HYDRO_STAGE_RK2=5
@@ -218,7 +218,7 @@ subroutine set_uold(r,g,m,ilevel)
 #endif
 
 end subroutine set_uold
-#if DOFS_PER_CELL>1
+#if DOFS>1
 !###########################################################
 !###########################################################
 recursive subroutine r_update_hydro_stage(pst,input_array,input_size)
@@ -320,7 +320,7 @@ subroutine godfine1(s,ind_grid,ilevel,h)
   use mdl_module
   use amr_parameters, only: ndim, twondim, twotondim
   use hydro_parameters, only: nvar
-#if DOFS_PER_CELL>1
+#if DOFS>1
   use hydro_parameters, only: dofs_per_cell,nvar_per_minicell
 #endif
   use ramses_commons, only: ramses_t
@@ -372,7 +372,7 @@ subroutine godfine1(s,ind_grid,ilevel,h)
   logical::ok1,ok2,ok3
   integer::igrid,ichild
   real(kind=8)::fluxL,fluxR
-#if DOFS_PER_CELL>1
+#if DOFS>1
   integer::ii,jj,kk,iminicell,ilo,ihi,ndofsy,ndofsz
 #endif
 
@@ -731,7 +731,7 @@ subroutine godfine1(s,ind_grid,ilevel,h)
   ! End over octs
   end do
 
-#if DOFS_PER_CELL>1
+#if DOFS>1
   ! Gather minicell averages into the virtual hydro mesh
 #ifdef MHD
   write(*,*)'High-order hydro does not support MHD'
@@ -803,7 +803,7 @@ subroutine godfine1(s,ind_grid,ilevel,h)
 #endif
 #endif
 
-#if DOFS_PER_CELL==1
+#if DOFS==1
   !-----------------------------------------------
   ! Compute flux using second-order Godunov method
   !-----------------------------------------------
@@ -1495,7 +1495,7 @@ subroutine godfine1(s,ind_grid,ilevel,h)
 #endif
 
 end subroutine godfine1
-#if DOFS_PER_CELL>1 && !defined(MHD)
+#if DOFS>1 && !defined(MHD)
 !###########################################################
 !###########################################################
 !###########################################################

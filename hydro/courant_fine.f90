@@ -57,7 +57,7 @@ end subroutine r_courant_fine
 subroutine courant_fine(r,g,m,ilevel,mass,ekin,eint,emag,dt)
   use amr_parameters, only: nvector, ndim, twotondim
   use hydro_parameters, only: nvar, nener
-#if DOFS_PER_CELL>1
+#if DOFS>1
   use hydro_parameters, only: dofs_per_cell,nvar_state
 #endif
   use amr_commons, only: run_t,global_t,mesh_t
@@ -72,11 +72,11 @@ subroutine courant_fine(r,g,m,ilevel,mass,ekin,eint,emag,dt)
   ! this routine computes the maximum allowed time-step.                !
   !----------------------------------------------------------------------
   integer::ivar,idim,ind,igrid
-#if DOFS_PER_CELL>1
+#if DOFS>1
   integer::iminicell,ioffset
 #endif
   real(kind=8)::dt_lev,dx,vol
-#if DOFS_PER_CELL>1
+#if DOFS>1
   real(kind=8),dimension(1:nvar_state)::uu
 #else
   real(kind=8),dimension(1:nvar)::uu
@@ -88,7 +88,7 @@ subroutine courant_fine(r,g,m,ilevel,mass,ekin,eint,emag,dt)
 
   ! Mesh spacing at that level
   dx=r%boxlen/2**ilevel
-#if DOFS_PER_CELL>1
+#if DOFS>1
   dx=dx/dble(dofs_per_cell)
 #endif
   vol=dx**ndim
@@ -102,7 +102,7 @@ subroutine courant_fine(r,g,m,ilevel,mass,ekin,eint,emag,dt)
   if(r%induction)call reset_init(r,g,m,ilevel)
 
   ! Loop over active grids by vector sweeps
-#if DOFS_PER_CELL>1
+#if DOFS>1
 !$OMP PARALLEL DO DEFAULT(SHARED) &
 !$OMP& PRIVATE(igrid, ind, ivar, idim, uu, bb, gg, dt_lev, iminicell, ioffset) &
 !$OMP& REDUCTION(+:mass, ekin, eint, emag) REDUCTION(MIN:dt)
@@ -117,7 +117,7 @@ subroutine courant_fine(r,g,m,ilevel,mass,ekin,eint,emag,dt)
         ! Gather leaf cells
         if(.NOT. m%grid(igrid)%refined(ind))then
 
-#if DOFS_PER_CELL==1
+#if DOFS==1
            ! Gather hydro variables
            do ivar=1,nvar
               uu(ivar)=m%uold(ind,ivar,igrid)
@@ -149,7 +149,7 @@ subroutine courant_fine(r,g,m,ilevel,mass,ekin,eint,emag,dt)
               end do
            endif
 #endif
-#if DOFS_PER_CELL>1
+#if DOFS>1
            do iminicell=1,dofs_per_cell**ndim
               ! Gather the conservative minicell averages
               ioffset=(iminicell-1)*nvar_state
@@ -183,7 +183,7 @@ subroutine courant_fine(r,g,m,ilevel,mass,ekin,eint,emag,dt)
            ! Compute CFL time-step
            call cmpdt(r,uu,bb,gg,dx,dt_lev)
            dt=min(dt,dt_lev)
-#if DOFS_PER_CELL>1
+#if DOFS>1
            end do
 #endif
 

@@ -138,7 +138,7 @@ def _unpack_hydro_dofs(data, ndim, dofs_per_cell):
         return data
     nmini = dofs_per_cell**ndim
     if data.shape[1]%nmini:
-        raise ValueError("hydro nvar is not divisible by DOFS_PER_CELL**ndim")
+        raise ValueError("hydro nvar is not divisible by DOFS**ndim")
     nvar = data.shape[1]//nmini
     coord, parent = _cell_layout(ndim,dofs_per_cell)
     mini = np.sum((coord%dofs_per_cell)*dofs_per_cell**np.arange(ndim),axis=1)
@@ -182,7 +182,7 @@ class GridFile:
             self.nvar_file = int(head[1])
             nmini = self.dofs_per_cell**self.ndim
             if self.nvar_file%nmini:
-                raise ValueError("hydro nvar is not divisible by DOFS_PER_CELL**ndim")
+                raise ValueError("hydro nvar is not divisible by DOFS**ndim")
             self.nvar = self.nvar_file//nmini
             self.levelmin = int(head[2])
             self.nlevelmax = int(head[3])
@@ -273,9 +273,9 @@ class Output:
         self.nfile = self.info["nfile"]
         self.levelmin = self.info["levelmin"]
         self.nlevelmax = self.info["levelmax"]
-        self.dofs_per_cell = int(self.compilation.get("DOFS_PER_CELL",1))
+        self.dofs_per_cell = int(self.compilation.get("DOFS",self.compilation.get("DOFS_PER_CELL",1)))
         if self.dofs_per_cell<1 or self.dofs_per_cell&(self.dofs_per_cell-1):
-            raise ValueError("DOFS_PER_CELL must be a power of two")
+            raise ValueError("DOFS must be a power of two")
         self.rt_info = self._rd_optional_info("rt_info.txt")
         self.cr_info = self._rd_optional_info("cr_info.txt")
 

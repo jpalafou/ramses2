@@ -228,7 +228,7 @@ end subroutine hydro_refine
 subroutine cmpdt(r,uu,bb,gg,dx,dt)
   use amr_parameters, only: ndim
   use hydro_parameters, only: nvar, nener
-#if DOFS_PER_CELL>1
+#if DOFS>1
   use hydro_parameters, only: nvar_state
 #endif
   use amr_commons, only: run_t
@@ -236,7 +236,7 @@ subroutine cmpdt(r,uu,bb,gg,dx,dt)
   implicit none
   type(run_t)::r
   real(kind=8)::dx,dt
-#if DOFS_PER_CELL>1
+#if DOFS>1
   real(kind=8),dimension(1:nvar_state)::uu
 #else
   real(kind=8),dimension(1:nvar)::uu

@@ -23,7 +23,7 @@ recursive subroutine m_amr_step(pst,ilevel,icount,done)
   use source_hydro_fine_module, only: r_source_hydro_fine
   use interpol_phi_module, only: r_save_phi_old
   use godunov_fine_module, only: r_godunov_fine,r_set_unew,r_set_uold,r_nimhd_fine
-#if DOFS_PER_CELL>1
+#if DOFS>1
   use godunov_fine_module, only: r_update_hydro_stage,HYDRO_STAGE_SAVE,HYDRO_STAGE_SSP1, &
        & HYDRO_STAGE_SSP2,HYDRO_STAGE_SSPFINAL,HYDRO_STAGE_RK1, &
        & HYDRO_STAGE_RK2,HYDRO_STAGE_RK3,HYDRO_STAGE_RKFINAL
@@ -436,7 +436,7 @@ recursive subroutine m_amr_step(pst,ilevel,icount,done)
 
         ! Hyperbolic solver
         call m_timer('hydro - godunov','start')
-#if DOFS_PER_CELL>1
+#if DOFS>1
         if(.not. r%static_gas)then
            select case(trim(r%time_integrator))
            case('hancock')

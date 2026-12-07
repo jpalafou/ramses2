@@ -333,7 +333,7 @@ subroutine m_read_params(pst)
   real(kind=8)::smallc=1.d-10
   real(kind=8)::smallr=1.d-10
   character(LEN=10)::scheme='muscl'
-#if DOFS_PER_CELL>1
+#if DOFS>1
   character(LEN=10)::time_integrator='hancock'
 #endif
   character(LEN=10)::riemann='llf'
@@ -686,7 +686,7 @@ subroutine m_read_params(pst)
   namelist/hydro_params/gamma,courant_factor,smallr,smallc &
        & ,slope_type,slope_mag_type,difmag,etamag,eta_ohm,eta_ad,nimhd_solver,nimhd_split,nimhd_courant,nimhd_alpha,gamma_rad &
        & ,dual_energy,T2_fix,induction,entropy,sgs_turb,equilibrium_sgs,riemann,riemann2d,constant_gravity &
-#if DOFS_PER_CELL>1
+#if DOFS>1
        & ,niter_riemann,scheme,time_integrator,switch_llf_dmin,switch_llf_pmin,smagorinsky_lilly_constant,uct_chunk_octs
 #else
        & ,niter_riemann,scheme,switch_llf_dmin,switch_llf_pmin,smagorinsky_lilly_constant,uct_chunk_octs
@@ -1404,10 +1404,10 @@ subroutine m_read_params(pst)
   endif
 
   if(dofs_per_cell<1.or.iand(dofs_per_cell,dofs_per_cell-1)/=0)then
-     write(*,*)'Error: DOFS_PER_CELL must be a power of two'
+     write(*,*)'Error: DOFS must be a power of two'
      nml_ok=.false.
   endif
-#if DOFS_PER_CELL>1
+#if DOFS>1
   select case(trim(scheme))
   case('muscl')
      if(trim(time_integrator)/='hancock')then
@@ -1428,37 +1428,37 @@ subroutine m_read_params(pst)
      nml_ok=.false.
   end select
   if(nlevelmax/=levelmin)then
-     write(*,*)'Error: DOFS_PER_CELL>1 currently requires a uniform mesh'
+     write(*,*)'Error: DOFS>1 currently requires a uniform mesh'
      nml_ok=.false.
   endif
   if(any(.not.periodic(1:ndim)).or.nbound>0)then
-     write(*,*)'Error: DOFS_PER_CELL>1 currently requires periodic boundaries'
+     write(*,*)'Error: DOFS>1 currently requires periodic boundaries'
      nml_ok=.false.
   endif
   if(nrestart==0.and.any(len_trim(initfile(levelmin:nlevelmax))>0))then
-     write(*,*)'Error: DOFS_PER_CELL>1 currently requires analytic initial conditions'
+     write(*,*)'Error: DOFS>1 currently requires analytic initial conditions'
      nml_ok=.false.
   endif
 #ifdef MHD
-  write(*,*)'Error: DOFS_PER_CELL>1 does not support MHD'
+  write(*,*)'Error: DOFS>1 does not support MHD'
   nml_ok=.false.
 #endif
 #if NENER>0
-  write(*,*)'Error: DOFS_PER_CELL>1 does not support non-thermal energies'
+  write(*,*)'Error: DOFS>1 does not support non-thermal energies'
   nml_ok=.false.
 #endif
 #if defined(_CUDA) || defined(_METAL)
-  write(*,*)'Error: DOFS_PER_CELL>1 currently requires the CPU hydro solver'
+  write(*,*)'Error: DOFS>1 currently requires the CPU hydro solver'
   nml_ok=.false.
 #endif
   if(poisson.or.maxval(abs(constant_gravity))>0.or.turb.or.rt.or.cr.or. &
        & star.or.sink.or.induction)then
-     write(*,*)'Error: DOFS_PER_CELL>1 does not yet support coupled source terms'
+     write(*,*)'Error: DOFS>1 does not yet support coupled source terms'
      nml_ok=.false.
   endif
   if(cooling.or.cooling_ism.or.isothermal.or.neq_chem.or.sgs_turb.or. &
        & (entropy.and.dual_energy>=0))then
-     write(*,*)'Error: DOFS_PER_CELL>1 does not yet support hydro source terms'
+     write(*,*)'Error: DOFS>1 does not yet support hydro source terms'
      nml_ok=.false.
   endif
 #endif
@@ -1928,7 +1928,7 @@ subroutine m_read_params(pst)
   s%r%ichem=ichem
   s%r%iturb=iturb
   s%r%scheme=scheme
-#if DOFS_PER_CELL>1
+#if DOFS>1
   s%r%time_integrator=time_integrator
 #endif
   s%r%constant_gravity=constant_gravity

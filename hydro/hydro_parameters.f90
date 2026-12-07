@@ -8,10 +8,10 @@ module hydro_parameters
   integer,parameter::nener=NENER
 #endif
   ! Number of hydro degrees of freedom per coordinate direction
-#ifndef DOFS_PER_CELL
+#ifndef DOFS
   integer,parameter::dofs_per_cell=1
 #else
-  integer,parameter::dofs_per_cell=DOFS_PER_CELL
+  integer,parameter::dofs_per_cell=DOFS
 #endif
   ! Minicell averages are stored in consecutive blocks of physical variables
 #ifndef NVAR
@@ -19,7 +19,7 @@ module hydro_parameters
 #else
   integer,parameter::nvar=NVAR
 #endif
-#if DOFS_PER_CELL>1
+#if DOFS>1
   integer,parameter::nminicell=dofs_per_cell**ndim
   integer,parameter::nvar_per_minicell=nvar/nminicell
   integer,parameter::nvar_state=nvar_per_minicell
@@ -62,7 +62,7 @@ module hydro_parameters
   integer,parameter::solver2d_roe=5
   integer,parameter::solver2d_upwind=6
 
-#if DOFS_PER_CELL>1
+#if DOFS>1
   ! Unlimited fourth-order conservative interpolation stencils
   real(dp),parameter::p3_center(-1:1)=(/-1,26,-1/)/24.0_dp
   real(dp),parameter::p3_face_left(-2:2)=(/-1,10,20,-6,1/)/24.0_dp
@@ -76,7 +76,7 @@ contains
     real(dp),intent(in)::u(1:nvar)
     real(dp)::average(1:nvar_state)
 
-#if DOFS_PER_CELL>1
+#if DOFS>1
     average=sum(reshape(u,(/nvar_state,dofs_per_cell**ndim/)),dim=2)/real(dofs_per_cell**ndim,kind=dp)
 #else
     average=u

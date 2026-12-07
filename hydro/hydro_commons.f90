@@ -7,7 +7,7 @@ module hydro_commons
      integer::if1,if2,jf1,jf2,kf1,kf2
      integer::io1,io2,jo1,jo2,ko1,ko2
      real(kind=8),dimension(:,:,:,:),allocatable::uloc
-#if DOFS_PER_CELL>1
+#if DOFS>1
      real(kind=8),dimension(:,:,:,:),allocatable::uvirtual
      ! Left and right virtual-cell face states in each active direction
      real(kind=8),dimension(:,:,:,:,:,:),allocatable::uface
@@ -61,7 +61,7 @@ module hydro_commons
    contains
      procedure :: init => init_hydro_kernel
      procedure :: size => size_hydro_kernel
-#if DOFS_PER_CELL>1
+#if DOFS>1
      procedure :: unpack_stencil => unpack_hydro_stencil
      procedure :: interpolate_faces => interpolate_hydro_faces
      procedure :: integrate_fluxes => integrate_hydro_fluxes
@@ -79,13 +79,13 @@ contains
   subroutine init_hydro_kernel(h,nn)
     use amr_parameters, only: ndim
     use hydro_parameters, only: nvar
-#if DOFS_PER_CELL>1
+#if DOFS>1
     use hydro_parameters, only: nvar_per_minicell,dofs_per_cell
 #endif
     use rt_parameters, only: nrtvar
 
     integer::nn
-#if DOFS_PER_CELL>1
+#if DOFS>1
     integer::ndofsy,ndofsz
     integer::lower(1:3),upper(1:3),flux_lower(1:3),flux_upper(1:3),idim
 #endif
@@ -102,7 +102,7 @@ contains
     h%ko1=(1-ndim/3); h%ko2=(1-ndim/3)+(nn/2+1)*(ndim/3)
 
     allocate(h%uloc (h%iu1:h%iu2,h%ju1:h%ju2,h%ku1:h%ku2,1:nvar))
-#if DOFS_PER_CELL>1
+#if DOFS>1
     ndofsy=merge(dofs_per_cell,1,ndim>1)
     ndofsz=merge(dofs_per_cell,1,ndim>2)
     allocate(h%uvirtual(dofs_per_cell*h%iu1:dofs_per_cell*(h%iu2+1)-1, &
@@ -207,7 +207,7 @@ contains
 #endif
   end subroutine init_hydro_kernel
 
-#if DOFS_PER_CELL>1
+#if DOFS>1
   subroutine unpack_hydro_stencil(h)
     use amr_parameters, only: ndim
     use hydro_parameters, only: nvar_per_minicell,dofs_per_cell
@@ -392,7 +392,7 @@ contains
 
     nint=0
     nint=nint+size(transfer(h%uloc,(/1/)))
-#if DOFS_PER_CELL>1
+#if DOFS>1
     nint=nint+size(transfer(h%uvirtual,(/1/)))
     nint=nint+size(transfer(h%uface,(/1/)))
     nint=nint+size(transfer(h%fvirtual,(/1/)))

@@ -16,7 +16,7 @@ DO_RTZ = 0
 INIT =
 UNITS =
 NENER = 0
-DOFS_PER_CELL = 1
+DOFS = 1
 NMETAL = 0
 TURB = 0
 TRCFLX = 0
@@ -67,13 +67,13 @@ ifeq ($(DO_CR),1)
 endif
 NVAR_PER_MINICELL := $(NHYDRO)+$(NENER)+$(NPSCAL)+$(NMETAL)+$(NION)
 NVAR := $(NVAR_PER_MINICELL)
-ifneq ($(DOFS_PER_CELL),1)
-   NVAR := ($(NVAR))*$(DOFS_PER_CELL)
+ifneq ($(DOFS),1)
+   NVAR := ($(NVAR))*$(DOFS)
    ifeq ($(NDIM),2)
-      NVAR := $(NVAR)*$(DOFS_PER_CELL)
+      NVAR := $(NVAR)*$(DOFS)
    endif
    ifeq ($(NDIM),3)
-      NVAR := $(NVAR)*$(DOFS_PER_CELL)*$(DOFS_PER_CELL)
+      NVAR := $(NVAR)*$(DOFS)*$(DOFS)
    endif
 endif
 #############################################################################
@@ -87,7 +87,7 @@ DEFINES += -DNDIM=$(NDIM)
 ifeq ($(HYDRO),1)
    DEFINES += "-DNVAR=$(NVAR)"
 endif
-DEFINES += -DDOFS_PER_CELL=$(DOFS_PER_CELL)
+DEFINES += -DDOFS=$(DOFS)
 DEFINES += $(EXTRA_DEFINES)
 #############################################################################
 # RTZ options
